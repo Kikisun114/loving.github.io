@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专属我们的浪漫小星球</title>
+    <style>
+        /* ========== 全局内置样式 无任何外部依赖 ========== */
+        :root {
+            --blue-light: #e6f4ff;
+            --blue-main: #91c8f6;
+            --pink-light: #fff0f6;
+            --pink-main: #f8c8dc;
+            --text-color: #333333;
+        }
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #ffffff;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        /* 星光背景 */
+        .star-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* 卡片通用样式 */
+        .love-card {
+            transition: all 0.3s ease;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(145, 200, 246, 0.15);
+        }
+        .love-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 24px rgba(248, 200, 220, 0.25);
+        }
+        /* 点击爱心动画 */
+        .heart-click {
+            position: fixed;
+            pointer-events: none;
+            animation: heartMove 1s ease-out forwards;
+            opacity: 0.8;
+            font-size: 20px;
+            z-index: 9999;
+            color: #f8c8dc;
+        }
+        @keyframes heartMove {
+            0% { transform: translateY(0) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
+        }
+        /* 淡入动画 */
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+        }
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--blue-main);
+            border-radius: 3px;
+        }
+        /* 工具类 */
+        .hidden{display: none !important;}
+        .w-full{width: 100%;}
+        .max-w-4xl{max-width: 900px; margin: 0 auto;}
+        .px-4{padding: 0 16px;}
+        .py-4{padding: 16px 0;}
+        .py-6{padding: 24px 0;}
+        .py-8{padding: 32px 0;}
+        .py-10{padding: 40px 0;}
+        .p-3{padding: 12px;}
+        .p-4{padding: 16px;}
+        .p-6{padding: 24px;}
+        .p-8{padding: 32px;}
+        .mb-3{margin-bottom: 12px;}
+        .mb-4{margin-bottom: 16px;}
+        .mb-6{margin-bottom: 24px;}
+        .mt-2{margin-top: 8px;}
+        .mt-3{margin-top: 12px;}
+        .mt-8{margin-top: 32px;}
+        .text-center{text-align: center;}
+        .text-gray-500{color: #6b7280;}
+        .text-gray-400{color: #9ca3af;}
+        .text-gray-700{color: #4b5563;}
+        .text-pink-500{color: #ec4899;}
+        .font-bold{font-weight: bold;}
+        .text-lg{font-size: 18px;}
+        .text-sm{font-size: 14px;}
+        .text-xs{font-size: 12px;}
+        .text-xl{font-size: 20px;}
+        .leading-relaxed{line-height: 1.8;}
+        .rounded-lg{border-radius: 10px;}
+        .rounded-full{border-radius: 999px;}
+        .border-none{border: none;}
+        .outline-none{outline: none;}
+        .shadow-lg{box-shadow: 0 4px 12px rgba(0,0,0,0.1);}
+        .shadow-xl{box-shadow: 0 8px 20px rgba(0,0,0,0.15);}
+        .transition-all{transition: all 0.3s ease;}
+        .cursor-pointer{cursor: pointer;}
+        .resize-none{resize: none;}
+        .border-gray-200{border: 1px solid #e5e7eb;}
+        .border-l-4{border-left-width:4px; border-left-style:solid;}
+        .border-[#91c8f6]{border-color:#91c8f6;}
+        .border-[#f8c8dc]{border-color:#f8c8dc;}
+        .bg-white{background:#fff;}
+        .bg-gray-100{background:#f3f4f6;}
+        .bg-\[\#e6f4ff\]\/60{background:rgba(230,244,255,0.6);}
+        .bg-\[\#fff0f6\]\/60{background:rgba(255,240,246,0.6);}
+        .bg-gradient-to-r{background:linear-gradient(90deg,var(--blue-main),var(--pink-main));}
+        .from-\[\#e6f4ff\]{background-image:linear-gradient(90deg,#e6f4ff,#fff0f6);}
+        .text-white{color:#fff;}
+        .text-blue-400{color:#91c8f6;}
+        .text-pink-400{color:#f8c8dc;}
+        .text-red-400{color:#f87171;}
+        .absolute{position:absolute;}
+        .relative{position:relative;}
+        .top-2{top:8px;}
+        .right-2{right:8px;}
+        .bottom-20{padding-bottom:80px;}
+        .overflow-hidden{overflow:hidden;}
+        .object-cover{object-fit:cover;}
+        .h-48{height:180px;}
+        .inline-block{display:inline-block;}
+        .flex{display:flex;}
+        .flex-col{flex-direction:column;}
+        .flex-1{flex:1;}
+        .items-center{align-items:center;}
+        .justify-center{justify-content:center;}
+        .gap-3{gap:12px;}
+        .gap-4{gap:16px;}
+        .flex-wrap{flex-wrap:wrap;}
+        .space-y-4>*{margin-top:16px;}
+        .fixed{position:fixed;}
+        .inset-0{top:0;left:0;right:0;bottom:0;}
+        .z-\[100\]{z-index:100;}
+        .z-\[200\]{z-index:200;}
+        .z-10{z-index:10;}
+        .px-5{padding:0 20px;}
+        .py-2{padding:8px 0;}
+        .py-3{padding:12px 0;}
+        .mr-2{margin-right:8px;}
+        .bg-rose-400{background:#f87171;}
+        .bg-\[\#e6f4ff\]{background:#e6f4ff;}
+
+        /* 渐变文字 */
+        .gradient-text{
+            background: linear-gradient(90deg,#91c8f6,#f8c8dc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .star{
+            position:absolute;
+            color:#91c8f6;
+            animation: fadeIn 3s infinite alternate;
+        }
+    </style>
+</head>
+<body class="relative bottom-20">
+    <!-- 星光背景 -->
+    <div class="star-bg" id="starBg"></div>
+
+    <!-- 开场欢迎页 -->
+    <div id="welcomePage" class="fixed inset-0 bg-white z-[200] flex items-center justify-center flex-col gap-4">
+        <h2 class="text-xl md:text-3xl font-bold gradient-text">专属我们的浪漫小星球</h2>
+        <p class="text-gray-500 text-sm">岁岁年年，朝夕与你</p>
+        <button id="enterBtn" class="px-8 py-3 rounded-full bg-gradient-to-r from-[#91c8f6] to-[#f8c8dc] text-white font-medium shadow-lg hover:shadow-xl transition-all mt-4">
+            点击开启我们的浪漫 ❤️
+        </button>
+    </div>
+
+    <!-- 主页面内容 -->
+    <div id="mainPage" class="hidden w-full relative z-10">
+        <!-- 顶部时光计数器 -->
+        <header class="w-full from-[#e6f4ff] to-[#fff0f6] py-10 px-4 fade-in" style="background:linear-gradient(90deg,#e6f4ff,#fff0f6)">
+            <div class="max-w-4xl mx-auto text-center">
+                <h1 class="text-xl md:text-2xl font-bold text-gray-800 mb-3">恋爱时光机</h1>
+                <p class="text-lg text-gray-600">我们已经在一起 <span id="loveDay" class="text-pink-500 font-bold">0</span> 天啦</p>
+                <p id="loveTime" class="text-sm text-gray-500 mt-2">0时0分0秒</p>
+            </div>
+        </header>
+
+        <!-- 导航按钮 -->
+        <div class="max-w-4xl mx-auto px-4 py-6 flex gap-4 justify-center flex-wrap">
+            <button onclick="goModule('photo')" class="love-card px-5 py-2 border-none">📷 照片墙</button>
+            <button onclick="goModule('word')" class="love-card px-5 py-2 border-none">❤️ 我想对你说</button>
+            <button onclick="openAdmin()" class="love-card px-5 py-2 border-none">⚙️ 后台管理</button>
+        </div>
+
+        <!-- 照片墙模块 -->
+        <section id="photo" class="max-w-4xl mx-auto px-4 py-4 fade-in">
+            <div class="love-card p-6 mb-6">
+                <h3 class="text-xl font-bold mb-4 text-gray-800 border-l-4 border-[#91c8f6] pl-3">情侣照片墙</h3>
+                <p class="text-sm text-gray-500 mb-4">上传属于我们的甜蜜瞬间，记录每一次相遇</p>
+                <label class="inline-block px-4 py-2 bg-[#e6f4ff] text-blue-400 rounded-lg cursor-pointer hover:bg-gradient-to-r from-[#91c8f6] to-[#f8c8dc] hover:text-white transition-all">
+                    📤 上传照片
+                    <input type="file" id="photoUpload" accept="image/*" class="hidden" multiple>
+                </label>
+                <input type="text" id="photoDesc" placeholder="给这张照片写一句小备注..." class="w-full mt-4 px-4 py-2 rounded-lg border border-gray-200 outline-none focus:border-[#91c8f6]">
+            </div>
+            <div id="photoList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;"></div>
+        </section>
+
+        <!-- 我想对你说模块 -->
+        <section id="word" class="max-w-4xl mx-auto px-4 py-8 fade-in">
+            <div class="love-card p-6 mb-6">
+                <h3 class="text-xl font-bold mb-4 text-gray-800 border-l-4 border-[#f8c8dc] pl-3">我想对你说</h3>
+                <p class="text-sm text-gray-500 mb-4">藏在心底的情话，慢慢讲给你听</p>
+                <textarea id="wordInput" rows="4" placeholder="写下此刻想对TA说的话..." class="w-full px-4 py-3 rounded-lg border border-gray-200 outline-none focus:border-[#f8c8dc] resize-none"></textarea>
+                <button onclick="submitWord()" class="mt-3 px-5 py-2 bg-gradient-to-r from-[#91c8f6] to-[#f8c8dc] text-white rounded-lg border-none">发送悄悄话</button>
+            </div>
+            <div id="wordList" class="space-y-4"></div>
+        </section>
+
+        <!-- 底部专属告白 -->
+        <footer class="max-w-4xl mx-auto px-4 py-10 text-center mt-8">
+            <div class="love-card p-8" style="background:linear-gradient(90deg,rgba(230,244,255,0.5),rgba(255,240,246,0.5))">
+                <p class="text-gray-700 text-lg leading-relaxed">
+                    世界万般美好，不及你眉眼一笑<br/>
+                    往后岁岁年年，我皆与你相伴<br/>
+                    <span class="text-pink-500 font-medium">永远爱你，不止今天</span>
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 后台登录弹窗 -->
+    <div class="modal" id="adminModal">
+        <div class="modal-box">
+            <h4 class="text-lg font-bold mb-4 text-center">后台管理员登录</h4>
+            <input type="text" id="adminUser" placeholder="请输入账号" class="w-full px-4 py-2 rounded-lg border border-gray-200 mb-3 outline-none">
+            <input type="password" id="adminPwd" placeholder="请输入密码" class="w-full px-4 py-2 rounded-lg border border-gray-200 mb-4 outline-none">
+            <div class="flex gap-3">
+                <button onclick="closeAdmin()" class="flex-1 py-2 bg-gray-100 rounded-lg border-none">取消</button>
+                <button onclick="loginAdmin()" class="flex-1 py-2 bg-gradient-to-r from-[#91c8f6] to-[#f8c8dc] text-white rounded-lg border-none">登录</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 基础配置
+        const LOVE_DATE = new Date("2026-02-28");
+        const ADMIN_ACCOUNT = "2026228";
+        const ADMIN_PWD = "cmhsj";
+
+        let photoData = JSON.parse(localStorage.getItem("lovePhoto")) || [];
+        let wordData = JSON.parse(localStorage.getItem("loveWord")) || [];
+        let isAdmin = false;
+
+        // 进入主页
+        document.getElementById("enterBtn").addEventListener("click", function(){
+            document.getElementById("welcomePage").classList.add("hidden");
+            document.getElementById("mainPage").classList.remove("hidden");
+        })
+
+        // 点击爱心特效
+        document.addEventListener("click",function(e){
+            let heart = document.createElement("div");
+            heart.className = "heart-click";
+            heart.innerText = "❤";
+            heart.style.left = e.clientX + "px";
+            heart.style.top = e.clientY + "px";
+            document.body.appendChild(heart);
+            setTimeout(()=>{ heart.remove() },1000);
+        })
+
+        // 生成星光
+        function createStar(){
+            let star = document.createElement("div");
+            star.className = "star";
+            star.innerHTML = "✦";
+            star.style.left = Math.random()*100 + "%";
+            star.style.top = Math.random()*100 + "%";
+            star.style.opacity = Math.random()*0.5+0.2;
+            star.style.fontSize = Math.random()*10+5 + "px";
+            document.getElementById("starBg").appendChild(star);
+        }
+        for(let i=0;i<60;i++) createStar();
+
+        // 恋爱计时器
+        function countLoveTime(){
+            const now = new Date();
+            const diff = now - LOVE_DATE;
+            const day = Math.floor(diff / (1000*60*60*24));
+            const hour = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+            const min = Math.floor((diff % (1000*60*60)) / (1000*60));
+            const sec = Math.floor((diff % (1000*60)) / 1000);
+            document.getElementById("loveDay").innerText = day;
+            document.getElementById("loveTime").innerText = `${hour}时${min}分${sec}秒`;
+        }
+        setInterval(countLoveTime,1000);
+        countLoveTime();
+
+        // 切换模块
+        function goModule(id){
+            document.getElementById("photo").classList.add("hidden");
+            document.getElementById("word").classList.add("hidden");
+            document.getElementById(id).classList.remove("hidden");
+        }
+
+        // 照片上传
+        document.getElementById("photoUpload").addEventListener("change",function(e){
+            const files = e.target.files;
+            const desc = document.getElementById("photoDesc").value;
+            for(let file of files){
+                const reader = new FileReader();
+                reader.onload = function(res){
+                    photoData.unshift({
+                        url: res.target.result,
+                        desc: desc || "甜甜的瞬间",
+                        time: new Date().toLocaleString()
+                    });
+                    localStorage.setItem("lovePhoto",JSON.stringify(photoData));
+                    renderPhoto();
+                }
+                reader.readAsDataURL(file);
+            }
+            document.getElementById("photoDesc").value = "";
+        })
+
+        // 渲染照片墙
+        function renderPhoto(){
+            let html = "";
+            photoData.forEach((item,index)=>{
+                html += `
+                <div class="love-card overflow-hidden relative">
+                    <img src="${item.url}" class="w-full h-48 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm text-gray-700">${item.desc}</p>
+                        <p class="text-xs text-gray-400 mt-1">${item.time}</p>
+                    </div>
+                    ${isAdmin ? `<button onclick="delPhoto(${index})" class="absolute top-2 right-2 bg-rose-400 text-white text-xs px-2 py-1 rounded-lg border-none">删除</button>` : ""}
+                </div>
+                `
+            })
+            document.getElementById("photoList").innerHTML = html;
+        }
+        function delPhoto(index){
+            photoData.splice(index,1);
+            localStorage.setItem("lovePhoto",JSON.stringify(photoData));
+            renderPhoto();
+        }
+
+        // 提交留言
+        function submitWord(){
+            const val = document.getElementById("wordInput").value.trim();
+            if(!val) return alert("请输入想说的话哦～");
+            wordData.unshift({
+                content: val,
+                time: new Date().toLocaleString()
+            });
+            localStorage.setItem("loveWord",JSON.stringify(wordData));
+            document.getElementById("wordInput").value = "";
+            renderWord();
+        }
+        function renderWord(){
+            let html = "";
+            wordData.forEach((item,index)=>{
+                const bg = index%2===0 ? "bg-[#e6f4ff]/60" : "bg-[#fff0f6]/60";
+                html += `
+                <div class="love-card p-4 ${bg}">
+                    <p class="text-gray-700">${item.content}</p>
+                    <p class="text-xs text-gray-400 mt-2">${item.time}</p>
+                    ${isAdmin ? `<button onclick="delWord(${index})" class="mt-2 text-xs text-red-400 border-none bg-transparent">删除留言</button>` : ""}
+                </div>
+                `
+            })
+            document.getElementById("wordList").innerHTML = html;
+        }
+        function delWord(index){
+            wordData.splice(index,1);
+            localStorage.setItem("loveWord",JSON.stringify(wordData));
+            renderWord();
+        }
+
+        // 后台弹窗
+        function openAdmin(){
+            document.getElementById("adminModal").style.display = "flex";
+        }
+        function closeAdmin(){
+            document.getElementById("adminModal").style.display = "none";
+        }
+        function loginAdmin(){
+            const user = document.getElementById("adminUser").value.trim();
+            const pwd = document.getElementById("adminPwd").value.trim();
+            if(user === ADMIN_ACCOUNT && pwd === ADMIN_PWD){
+                isAdmin = true;
+                alert("管理员登录成功！可管理所有内容");
+                closeAdmin();
+                renderPhoto();
+                renderWord();
+            }else{
+                alert("账号或密码错误！");
+            }
+        }
+
+        window.onload = function(){
+            renderPhoto();
+            renderWord();
+        }
+    </script>
+</body>
+</html>
